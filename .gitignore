@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.data/
+.data-test/
+.run/
+.npm-cache/
+/screenshots/
+/verify-report.json
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

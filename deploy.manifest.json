@@ -1,0 +1,82 @@
+{
+  "name": "hush",
+  "displayName": "Hush 静契",
+  "version": "1.0.0",
+  "repository": "https://github.com/Charlie929-dot/hush",
+  "license": "MIT",
+  "product": "Local-first verifiable focus pact with an Ed25519-signed Calm Gate ritual (web app + optional read-only keeper MCP).",
+  "runtime": {
+    "node": ">=20",
+    "packageManager": "npm",
+    "platforms": ["windows", "macos", "linux"]
+  },
+  "deploy": {
+    "oneCommand": "node scripts/hush.mjs deploy --json",
+    "npmScript": "npm run deploy",
+    "steps": [
+      "git clone https://github.com/Charlie929-dot/hush.git",
+      "cd hush",
+      "node scripts/hush.mjs deploy --json"
+    ],
+    "whatItDoes": [
+      "checks Node.js >= 20",
+      "installs dependencies on first run (npm install --include=dev --ignore-scripts)",
+      "runs typecheck and builds the frontend bundle (dist/)",
+      "starts the server in the background",
+      "waits for /api/health and /api/state",
+      "prints a JSON receipt with url, pid, dataDir, logFile and contract fingerprint"
+    ],
+    "url": "http://127.0.0.1:4317",
+    "healthUrl": "http://127.0.0.1:4317/api/health",
+    "dataDir": ".data",
+    "logFile": ".run/hush.log",
+    "options": {
+      "port": "--port <1-65535> (env PORT)",
+      "host": "--host <addr> (env HOST, default 127.0.0.1)",
+      "dataDir": "--data-dir <path> (env HUSH_DATA_DIR, default <repo>/.data)",
+      "noBuild": "--no-build",
+      "skipInstall": "--skip-install"
+    },
+    "sandboxNote": "If the execution environment reaps child processes when the command exits, run `npm start` in a persistent/kept-open terminal instead of detached deploy.",
+    "firstRunData": "Clean personal ledger: generates Ed25519 keeper key, default signed contract, and one welcome keeper message. No fabricated history.",
+    "demoData": "node scripts/hush.mjs reset --yes --demo (or HUSH_SEED_DEMO=1 before first start)"
+  },
+  "verify": {
+    "doctor": "npm run doctor",
+    "smoke": "npm run smoke",
+    "tests": "npm test",
+    "typecheck": "npm run typecheck",
+    "build": "npm run build",
+    "browserE2E": "python scripts/verify_ui.py (optional: needs Python + Playwright + Chrome/Chromium)"
+  },
+  "operations": {
+    "status": "npm run status",
+    "logs": "npm run logs",
+    "stop": "npm run stop",
+    "restart": "npm run restart",
+    "reset": "node scripts/hush.mjs reset --yes [--demo]"
+  },
+  "mcp": {
+    "optional": true,
+    "transport": "stdio",
+    "command": "node",
+    "args": ["mcp/server.mjs"],
+    "env": { "HUSH_URL": "http://127.0.0.1:4317" },
+    "tools": [
+      "hush_status",
+      "hush_get_contract",
+      "hush_verify_contract",
+      "hush_recent_activity",
+      "hush_add_task",
+      "hush_set_intention"
+    ],
+    "securityBoundary": "Read-only for contract/passes; cannot sign contracts or issue passes."
+  },
+  "security": {
+    "bind": "127.0.0.1",
+    "telemetry": false,
+    "runtimeNetworkRequests": false,
+    "secretsInRepo": false,
+    "dataIgnored": [".data/", ".run/", "dist/", "node_modules/", "screenshots/"]
+  }
+}
